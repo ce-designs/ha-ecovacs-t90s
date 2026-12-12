@@ -117,6 +117,14 @@ async def test_find_twin(hass: HomeAssistant, robot: FakeRobot) -> None:
     assert find_matter_twin(hass, "") is None
 
 
+def test_find_twin_rejects_ambiguous_suffix_matches(hass: HomeAssistant) -> None:
+    """A shared serial suffix must not select an arbitrary Matter twin."""
+    add_matter_twin(hass, serial="A0000000001")
+    add_matter_twin(hass, serial="B0000000001")
+
+    assert find_matter_twin(hass, "0000000001") is None
+
+
 async def test_twin_found_after_setup(
     hass: HomeAssistant, init_robot: MockConfigEntry
 ) -> None:
