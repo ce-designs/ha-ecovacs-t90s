@@ -25,6 +25,7 @@
           "verify_mqtt_certificate": "Verifieer MQTT SSL-certificaat"
         },
         "data_description": {
+          "enable_raw_commands": "Staat willekeurige JSON-commando's voor de robot toe. Dit is een geprivilegieerde debugactie die instellingen kan wijzigen of fysieke acties kan starten.",
           "live_view_pin": "De pincode die de robotcamera in de Ecovacs-app beveiligt. Nodig voor het live camerabeeld; je kunt hem ook later instellen via Configureren.",
           "override_mqtt_url": "Voer de MQTT URL van je zelf gehoste instantie in, inclusief het schema (mqtt/mqtts).",
           "override_rest_url": "Voer de REST URL van je zelf gehoste instantie in, inclusief het schema (http/https)."
@@ -594,6 +595,9 @@
     "raw_command_empty": {
       "message": "Het commando mag niet leeg zijn."
     },
+    "raw_command_disabled": {
+      "message": "Ruwe commando's zijn uitgeschakeld. Schakel Ruwe commando's toestaan in via de integratie-opties."
+    },
     "raw_command_one_target": {
       "message": "Kies precies één robot: één apparaat of één stofzuigerentiteit van deze integratie."
     },
@@ -626,6 +630,7 @@
     "step": {
       "init": {
         "data": {
+          "enable_raw_commands": "Ruwe commando's toestaan",
           "auto_stop_minutes": "Live view automatisch stoppen na",
           "live_view_pin": "Live View-pincode",
           "show_furniture": "Meubels op de kaart tonen"

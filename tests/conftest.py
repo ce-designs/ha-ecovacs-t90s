@@ -174,7 +174,11 @@ def mock_config_entry() -> MockConfigEntry:
         title=ENTRY_DATA[CONF_USERNAME],
         domain=DOMAIN,
         data=ENTRY_DATA,
-        options={"live_view_pin": "", "auto_stop_minutes": 10},
+        options={
+            "live_view_pin": "",
+            "auto_stop_minutes": 10,
+            "enable_raw_commands": False,
+        },
         minor_version=2,
     )
 

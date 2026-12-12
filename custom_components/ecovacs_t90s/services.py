@@ -40,6 +40,8 @@ from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
+TRANSLATION_KEY_RAW_COMMAND_DISABLED = "raw_command_disabled"
+
 SERVICE_RAW_GET_POSITIONS = "raw_get_positions"
 SERVICE_RAW_COMMAND = "raw_command"
 SERVICE_CLEAN_ZONE = "clean_zone"
@@ -142,6 +144,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def async_raw_command(call: ServiceCall) -> ServiceResponse:
         """Send a raw JSON command to one robot."""
         controller, device = _resolve_target(hass, call)
+        if not controller.raw_commands_enabled:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key=TRANSLATION_KEY_RAW_COMMAND_DISABLED,
+            )
         command: str = call.data[ATTR_COMMAND]
         params: dict[str, Any] | list[Any] | None = call.data.get(ATTR_PARAMS)
         timeout: float = call.data[ATTR_TIMEOUT]

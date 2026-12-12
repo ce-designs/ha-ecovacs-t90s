@@ -238,6 +238,10 @@ data:
 response_variable: answer
 ```
 
+The action is disabled by default. Enable **Allow raw commands** in the
+integration options before using it. It is a privileged debug action: an
+enabled service call can change robot settings or start physical actions.
+
 The response always contains `success`, `command`, `params`, `device_class`
 and `elapsed_seconds`, plus either `response` (the raw API answer, also when
 the robot reports an error) or `error` and `message` (timeout, API or

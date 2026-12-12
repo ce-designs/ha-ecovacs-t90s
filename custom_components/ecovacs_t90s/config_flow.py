@@ -49,6 +49,7 @@ from homeassistant.util.ssl import get_default_no_verify_context
 from .const import (
     CONF_ACCOUNT_CREDENTIALS,
     CONF_AUTO_STOP_MINUTES,
+    CONF_ENABLE_RAW_COMMANDS,
     CONF_LIVE_VIEW_PIN,
     CONF_OVERRIDE_MQTT_URL,
     CONF_OVERRIDE_REST_URL,
@@ -249,6 +250,7 @@ class EcovacsConfigFlow(ConfigFlow, domain=DOMAIN):
             options={
                 CONF_LIVE_VIEW_PIN: live_view_pin,
                 CONF_AUTO_STOP_MINUTES: DEFAULT_AUTO_STOP_MINUTES,
+                CONF_ENABLE_RAW_COMMANDS: False,
             },
         )
 
@@ -492,6 +494,9 @@ class EcovacsOptionsFlow(OptionsFlow):
                     CONF_SHOW_FURNITURE: bool(
                         user_input.get(CONF_SHOW_FURNITURE, DEFAULT_SHOW_FURNITURE)
                     ),
+                    CONF_ENABLE_RAW_COMMANDS: bool(
+                        user_input.get(CONF_ENABLE_RAW_COMMANDS, False)
+                    ),
                 }
             )
 
@@ -513,6 +518,9 @@ class EcovacsOptionsFlow(OptionsFlow):
                 ),
                 probatio.Required(
                     CONF_SHOW_FURNITURE, default=DEFAULT_SHOW_FURNITURE
+                ): selector.BooleanSelector(),
+                probatio.Required(
+                    CONF_ENABLE_RAW_COMMANDS, default=False
                 ): selector.BooleanSelector(),
             }
         )

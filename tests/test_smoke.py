@@ -187,7 +187,12 @@ async def test_live_view_uses_shared_login(
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"live_view_pin": " 1234 ", "auto_stop_minutes": 5}
+        result["flow_id"],
+        {
+            "live_view_pin": " 1234 ",
+            "auto_stop_minutes": 5,
+            "enable_raw_commands": False,
+        },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
@@ -195,6 +200,7 @@ async def test_live_view_uses_shared_login(
         "live_view_pin": "1234",
         "auto_stop_minutes": 5,
         "show_furniture": True,
+        "enable_raw_commands": False,
     }
     assert entry.runtime_data is controller
     assert controller.live_view.manager.pin == "1234"
@@ -255,6 +261,26 @@ async def test_raw_command(
         (DOMAIN, DID), init_integration.entry_id
     )
     vacuum = entity_registry.async_get_entity_id("vacuum", DOMAIN, f"{DID}_vacuum")
+
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN,
+            "raw_command",
+            {"device_id": device.id, "command": "getFoo"},
+            blocking=True,
+            return_response=True,
+        )
+
+    hass.config_entries.async_update_entry(
+        init_integration,
+        options={
+            "live_view_pin": "",
+            "auto_stop_minutes": 10,
+            "show_furniture": True,
+            "enable_raw_commands": True,
+        },
+    )
+    await hass.async_block_till_done()
 
     response = await hass.services.async_call(
         DOMAIN,
