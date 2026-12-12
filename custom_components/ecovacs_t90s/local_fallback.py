@@ -97,21 +97,37 @@ def find_matter_twin(
         return None
     device_registry = dr.async_get(hass)
     entity_registry = er.async_get(hass)
+    exact_matches: list[dr.DeviceEntry] = []
+    suffix_matches: list[dr.DeviceEntry] = []
+    normalized_serial = normalize_serial(serial)
     for device in device_registry.devices:
         if not any(domain == MATTER_DOMAIN for domain, _ in device.identifiers):
             continue
-        if not any(serials_match(serial, other) for other in _matter_serials(device)):
-            continue
-        vacuum = next(
-            (
-                entry.entity_id
-                for entry in er.async_entries_for_device(entity_registry, device.id)
-                if entry.domain == VACUUM_DOMAIN and entry.platform == MATTER_DOMAIN
-            ),
-            None,
-        )
-        return device, vacuum
-    return None
+        other_serials = _matter_serials(device)
+        if any(normalized_serial == normalize_serial(other) for other in other_serials):
+            exact_matches.append(device)
+        elif any(serials_match(serial, other) for other in other_serials):
+            suffix_matches.append(device)
+
+    matches = exact_matches or suffix_matches
+    if len(matches) != 1:
+        if len(matches) > 1:
+            _LOGGER.warning(
+                "Ignoring ambiguous Matter twins for robot serial %s",
+                normalized_serial,
+            )
+        return None
+
+    device = matches[0]
+    vacuum = next(
+        (
+            entry.entity_id
+            for entry in er.async_entries_for_device(entity_registry, device.id)
+            if entry.domain == VACUUM_DOMAIN and entry.platform == MATTER_DOMAIN
+        ),
+        None,
+    )
+    return device, vacuum
 
 
 def matter_area_ids(
