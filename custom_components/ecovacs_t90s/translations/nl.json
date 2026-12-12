@@ -21,14 +21,13 @@
           "override_mqtt_url": "MQTT URL",
           "override_rest_url": "REST URL",
           "password": "Wachtwoord",
-          "username": "Gebruikersnaam",
-          "verify_mqtt_certificate": "Verifieer MQTT SSL-certificaat"
+          "username": "Gebruikersnaam"
         },
         "data_description": {
           "enable_raw_commands": "Staat willekeurige JSON-commando's voor de robot toe. Dit is een geprivilegieerde debugactie die instellingen kan wijzigen of fysieke acties kan starten.",
           "live_view_pin": "De pincode die de robotcamera in de Ecovacs-app beveiligt. Nodig voor het live camerabeeld; je kunt hem ook later instellen via Configureren.",
-          "override_mqtt_url": "Voer de MQTT URL van je zelf gehoste instantie in, inclusief het schema (mqtt/mqtts).",
-          "override_rest_url": "Voer de REST URL van je zelf gehoste instantie in, inclusief het schema (http/https)."
+          "override_mqtt_url": "Voer de beveiligde MQTTs-URL van je zelf gehoste instantie in.",
+          "override_rest_url": "Voer de HTTPS-URL van je zelf gehoste instantie in."
         }
       },
       "device_verification": {

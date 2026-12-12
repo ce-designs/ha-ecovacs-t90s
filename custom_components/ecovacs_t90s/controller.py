@@ -13,7 +13,6 @@ from dataclasses import asdict
 from datetime import datetime
 from functools import partial
 import logging
-import ssl
 from typing import TYPE_CHECKING
 
 from deebot_client.api_client import ApiClient
@@ -23,7 +22,7 @@ from deebot_client.authentication import (
     create_rest_config,
 )
 from deebot_client.commands.json.clean import CleanV2
-from deebot_client.const import UNDEFINED, UndefinedType
+from deebot_client.const import UNDEFINED
 from deebot_client.device import Device
 from deebot_client.events import FirmwareEvent, NetworkInfoEvent
 from deebot_client.exceptions import (
@@ -45,15 +44,12 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import aiohttp_client, device_registry as dr
-from homeassistant.util.ssl import get_default_no_verify_context
-
 from .const import (
     CONF_ACCOUNT_CREDENTIALS,
     CONF_ENABLE_RAW_COMMANDS,
     CONF_OVERRIDE_MQTT_URL,
     CONF_OVERRIDE_REST_URL,
     CONF_SHOW_FURNITURE,
-    CONF_VERIFY_MQTT_CERTIFICATE,
     DEFAULT_SHOW_FURNITURE,
     DOMAIN,
 )
@@ -109,16 +105,13 @@ class EcovacsController:
         self._api_client = ApiClient(self._authenticator)
 
         mqtt_url = config.get(CONF_OVERRIDE_MQTT_URL)
-        ssl_context: UndefinedType | ssl.SSLContext = UNDEFINED
-        if not config.get(CONF_VERIFY_MQTT_CERTIFICATE, True) and mqtt_url:
-            ssl_context = get_default_no_verify_context()
 
         self._mqtt_config_fn = partial(
             create_mqtt_config,
             device_id=self._device_id,
             country=self._country,
             override_mqtt_url=mqtt_url,
-            ssl_context=ssl_context,
+            ssl_context=UNDEFINED,
         )
         self._mqtt_client: MqttClient | None = None
         # Set up by async_setup_entry after initialize()

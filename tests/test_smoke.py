@@ -51,6 +51,43 @@ def test_import_all_modules() -> None:
         importlib.import_module(f"{PKG}.{name}")
 
 
+@pytest.mark.parametrize(
+    ("field", "value", "allowed_schemes"),
+    [
+        ("override_rest_url", "http://localhost:3000", {"https"}),
+        ("override_mqtt_url", "mqtt://localhost:1883", {"mqtts"}),
+    ],
+)
+def test_self_hosted_url_validation_rejects_plaintext(
+    field: str,
+    value: str,
+    allowed_schemes: set[str],
+) -> None:
+    """Self-hosted REST and MQTT endpoints must use TLS."""
+    from custom_components.ecovacs_t90s.config_flow import _validate_url
+
+    errors = _validate_url(value, field, allowed_schemes)
+    assert errors[field].startswith("invalid_url_schema_")
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "allowed_schemes"),
+    [
+        ("override_rest_url", "https://self-hosted.example", {"https"}),
+        ("override_mqtt_url", "mqtts://self-hosted.example", {"mqtts"}),
+    ],
+)
+def test_self_hosted_url_validation_accepts_tls(
+    field: str,
+    value: str,
+    allowed_schemes: set[str],
+) -> None:
+    """TLS-protected self-hosted endpoints remain valid."""
+    from custom_components.ecovacs_t90s.config_flow import _validate_url
+
+    assert _validate_url(value, field, allowed_schemes) == {}
+
+
 @pytest.mark.usefixtures("reset_device_classes")
 async def test_device_class_mapping(caplog: pytest.LogCaptureFixture) -> None:
     """833gj5 gets the capabilities of twunby; the mapping is idempotent."""
