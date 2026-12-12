@@ -10,13 +10,12 @@ from collections.abc import Mapping
 from dataclasses import asdict
 from functools import partial
 import logging
-import ssl
 from typing import Any, override
 from urllib.parse import urlparse
 
 from aiohttp import ClientError
 from deebot_client.authentication import Authenticator, create_rest_config
-from deebot_client.const import UNDEFINED, UndefinedType
+from deebot_client.const import UNDEFINED
 from deebot_client.exceptions import (
     DeviceVerificationRequiredError,
     InvalidAuthenticationError,
@@ -44,8 +43,6 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import aiohttp_client, selector
 from homeassistant.helpers.typing import VolDictType
-from homeassistant.util.ssl import get_default_no_verify_context
-
 from .const import (
     CONF_ACCOUNT_CREDENTIALS,
     CONF_AUTO_STOP_MINUTES,
@@ -54,7 +51,6 @@ from .const import (
     CONF_OVERRIDE_REST_URL,
     CONF_SHOW_FURNITURE,
     CONF_VERIFICATION_CODE,
-    CONF_VERIFY_MQTT_CERTIFICATE,
     DEFAULT_AUTO_STOP_MINUTES,
     DEFAULT_SHOW_FURNITURE,
     DOMAIN,
@@ -92,11 +88,11 @@ async def _validate_input(
 
     if rest_url := user_input.get(CONF_OVERRIDE_REST_URL):
         errors.update(
-            _validate_url(rest_url, CONF_OVERRIDE_REST_URL, {"http", "https"})
+            _validate_url(rest_url, CONF_OVERRIDE_REST_URL, {"https"})
         )
     if mqtt_url := user_input.get(CONF_OVERRIDE_MQTT_URL):
         errors.update(
-            _validate_url(mqtt_url, CONF_OVERRIDE_MQTT_URL, {"mqtt", "mqtts"})
+            _validate_url(mqtt_url, CONF_OVERRIDE_MQTT_URL, {"mqtts"})
         )
 
     if errors:
@@ -132,9 +128,6 @@ async def _validate_mqtt(
     errors: dict[str, str] = {}
     country = user_input[CONF_COUNTRY]
     mqtt_url = user_input.get(CONF_OVERRIDE_MQTT_URL)
-    ssl_context: UndefinedType | ssl.SSLContext = UNDEFINED
-    if not user_input.get(CONF_VERIFY_MQTT_CERTIFICATE, True) and mqtt_url:
-        ssl_context = get_default_no_verify_context()
 
     mqtt_config = await hass.async_add_executor_job(
         partial(
@@ -142,7 +135,7 @@ async def _validate_mqtt(
             device_id=device_id,
             country=country,
             override_mqtt_url=mqtt_url,
-            ssl_context=ssl_context,
+            ssl_context=UNDEFINED,
         )
     )
 
@@ -306,10 +299,6 @@ class EcovacsConfigFlow(ConfigFlow, domain=DOMAIN):
                     ),
                 }
             )
-            if errors:
-                schema[
-                    probatio.Optional(CONF_VERIFY_MQTT_CERTIFICATE, default=True)
-                ] = bool
         schema[probatio.Optional(probatio.Secret(CONF_LIVE_VIEW_PIN))] = (
             _live_view_pin_selector()
         )

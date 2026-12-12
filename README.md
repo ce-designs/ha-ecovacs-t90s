@@ -62,7 +62,8 @@ restart Home Assistant.
 **Settings > Devices & services > Add integration > Ecovacs DEEBOT T90S**
 
 1. Choose **Cloud** (or **Self-hosted** if you run your own Ecovacs-compatible
-   server; the live view needs the Ecovacs cloud).
+   server; the live view needs the Ecovacs cloud). Self-hosted REST and MQTT
+   endpoints must use HTTPS and MQTTs, respectively.
 2. Enter your Ecovacs username, password and country, and optionally the Live
    View PIN.
 3. If Ecovacs asks to verify Home Assistant as a new device, enter the code it
