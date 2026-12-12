@@ -58,3 +58,10 @@ def test_manifest() -> None:
     assert manifest["version"] == "1.1.0"
     assert manifest["after_dependencies"] == ["matter"]
     assert "dependencies" not in manifest
+    assert "@ce-designs" in manifest["codeowners"]
+    assert manifest["documentation"] == (
+        "https://github.com/ce-designs/ha-ecovacs-t90s"
+    )
+    assert manifest["issue_tracker"] == (
+        "https://github.com/ce-designs/ha-ecovacs-t90s/issues"
+    )

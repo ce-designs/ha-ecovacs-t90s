@@ -1,5 +1,10 @@
 # Ecovacs DEEBOT T90S for Home Assistant
 
+This repository is a fork of
+[basschoren/ha-ecovacs-t90s](https://github.com/basschoren/ha-ecovacs-t90s),
+maintained independently at
+[ce-designs/ha-ecovacs-t90s](https://github.com/ce-designs/ha-ecovacs-t90s).
+
 Unofficial Home Assistant custom integration for Ecovacs DEEBOT robots, made
 for the **DEEBOT T90S PRO OMNI** (Care Kit). It combines in one config entry
 and one device per robot:
@@ -48,7 +53,7 @@ You log in once; the robot control and the live view share that login.
 ### HACS (custom repository)
 
 1. HACS > menu > **Custom repositories**.
-2. Add `https://github.com/basschoren/ha-ecovacs-t90s` with category
+2. Add `https://github.com/ce-designs/ha-ecovacs-t90s` with category
    **Integration**.
 3. Install **Ecovacs DEEBOT T90S** and restart Home Assistant.
 
@@ -390,9 +395,17 @@ On Windows put `tests/windows_stubs` on `PYTHONPATH` first. Lint with
 Licensed under the Apache License 2.0, see [LICENSE](LICENSE). Contains code
 from the Home Assistant core `ecovacs` integration (Apache-2.0) and from
 ECOVACS Live View (MIT); see [NOTICE](NOTICE). Not affiliated with ECOVACS or
-the Home Assistant project.
+the Home Assistant project. This fork started from and continues to acknowledge
+[basschoren/ha-ecovacs-t90s](https://github.com/basschoren/ha-ecovacs-t90s);
+current maintenance is provided at
+[ce-designs/ha-ecovacs-t90s](https://github.com/ce-designs/ha-ecovacs-t90s).
 
 ## Nederlands
+
+Dit repository is een fork van
+[basschoren/ha-ecovacs-t90s](https://github.com/basschoren/ha-ecovacs-t90s),
+en wordt zelfstandig onderhouden via
+[ce-designs/ha-ecovacs-t90s](https://github.com/ce-designs/ha-ecovacs-t90s).
 
 Onofficiële Home Assistant-integratie voor Ecovacs DEEBOT-robots, gemaakt voor
 de **DEEBOT T90S PRO OMNI**. Eén configuratie en één apparaat per robot met
@@ -400,7 +413,7 @@ alles van de ingebouwde Ecovacs-integratie, plus het live camerabeeld van
 ECOVACS Live View en ondersteuning voor de T90S (apparaatklasse `833gj5`).
 
 - **Installeren:** via HACS als aangepaste repository
-  (`https://github.com/basschoren/ha-ecovacs-t90s`, categorie Integratie) of
+  (`https://github.com/ce-designs/ha-ecovacs-t90s`, categorie Integratie) of
   door `custom_components/ecovacs_t90s/` naar `/config/custom_components/` te
   kopiëren. Herstart daarna Home Assistant.
 - **Instellen:** voeg **Ecovacs DEEBOT T90S** toe, kies **Cloud** en log één
