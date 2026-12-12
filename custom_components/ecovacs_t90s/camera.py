@@ -151,7 +151,7 @@ class EcovacsLiveCamera(EcovacsLiveViewEntity, Camera):
 
                 await asyncio.sleep(_IDLE_CHECK_SECONDS)
 
-        except ConnectionResetError, BrokenPipeError, asyncio.CancelledError:
+        except (ConnectionResetError, BrokenPipeError, asyncio.CancelledError):
             pass
         except RuntimeError:
             # aiohttp may raise RuntimeError when a client closes during a write.
@@ -159,7 +159,7 @@ class EcovacsLiveCamera(EcovacsLiveViewEntity, Camera):
         finally:
             try:
                 await response.write_eof()
-            except ConnectionResetError, BrokenPipeError, RuntimeError:
+            except (ConnectionResetError, BrokenPipeError, RuntimeError):
                 pass
 
         return response
