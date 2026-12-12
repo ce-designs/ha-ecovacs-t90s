@@ -17,6 +17,60 @@ class _StopHere(Exception):
     """Raised by the mocked Kinesis call to end the start early."""
 
 
+@pytest.mark.parametrize(
+    ("host", "expected"),
+    [
+        ("mqs-eu.ecouser.net", "mqs-eu.ecouser.net"),
+        ("MQS-EU.ECOVACS.COM", "mqs-eu.ecovacs.com"),
+    ],
+)
+def test_validate_mqs_host_accepts_ecovacs_hostname(host: str, expected: str) -> None:
+    from custom_components.ecovacs_t90s.live_view import _validate_mqs_host
+
+    assert _validate_mqs_host(host) == expected
+
+
+@pytest.mark.parametrize(
+    "host",
+    [
+        "",
+        "attacker.example",
+        "127.0.0.1",
+        "localhost",
+        "mqs.ecouser.net:443",
+        "https://mqs.ecouser.net",
+        "mqs.ecouser.net/path",
+        "user@mqs.ecouser.net",
+        "bad_host.ecouser.net",
+    ],
+)
+def test_validate_mqs_host_rejects_untrusted_or_malformed(host: str) -> None:
+    from custom_components.ecovacs_t90s.live_view import _validate_mqs_host
+
+    with pytest.raises(ValueError):
+        _validate_mqs_host(host)
+
+
+async def test_app_ping_rejects_untrusted_host_without_posting() -> None:
+    from custom_components.ecovacs_t90s.live_view import async_send_app_ping
+
+    class Credentials:
+        token = "secret"
+
+    session = AsyncMock()
+    await async_send_app_ping(
+        session,
+        credentials=Credentials(),
+        robot={
+            "did": DID,
+            "class": "833gj5",
+            "resource": "wxyz",
+            "service": {"mqs": "attacker.example"},
+        },
+    )
+    session.post.assert_not_called()
+
+
 @pytest.mark.parametrize("foreign_live_view_data", [False, True])
 async def test_live_view_start_uses_own_http_session(
     hass: HomeAssistant,

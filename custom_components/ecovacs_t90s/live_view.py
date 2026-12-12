@@ -23,6 +23,7 @@ import base64
 import hashlib
 from io import BytesIO
 import hmac
+import ipaddress
 from datetime import datetime, timezone
 import json
 import logging
@@ -60,6 +61,60 @@ VIDEO_API_VERSION = "2.1.0"
 SIGNING_PREFIX = "ecovacs2ea31cf06e6711eaa0aff7b9558a534e"
 REALM = "ecouser.net"
 BOOTSTRAP_APP_HOST = "api-app.ww.ecouser.net"
+_ALLOWED_MQS_DOMAINS = ("ecouser.net", "ecouser.com", "ecovacs.com")
+
+
+def _validate_mqs_host(value: str) -> str:
+    """Validate and return a bare ECOVACS MQS hostname."""
+    host = value.strip()
+    if not host or len(host) > 253 or any(char.isspace() for char in host):
+        raise ValueError("MQS host is empty or malformed")
+
+    parsed = urlparse(f"https://{host}")
+    if (
+        parsed.username is not None
+        or parsed.password is not None
+        or parsed.port is not None
+        or parsed.path not in ("", "/")
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise ValueError("MQS host must be a bare hostname")
+
+    hostname = parsed.hostname
+    if hostname is None or hostname != host.lower():
+        raise ValueError("MQS host must be a bare hostname")
+
+    try:
+        ipaddress.ip_address(hostname)
+    except ValueError:
+        pass
+    else:
+        raise ValueError("MQS host must not be an IP address")
+
+    try:
+        ascii_host = hostname.encode("idna").decode("ascii").lower()
+    except UnicodeError as exc:
+        raise ValueError("MQS host is not a valid DNS name") from exc
+
+    labels = ascii_host.split(".")
+    if any(
+        not label
+        or len(label) > 63
+        or label.startswith("-")
+        or label.endswith("-")
+        or not all(char.isascii() and (char.isalnum() or char == "-") for char in label)
+        for label in labels
+    ):
+        raise ValueError("MQS host is not a valid DNS name")
+
+    if not any(
+        ascii_host == domain or ascii_host.endswith(f".{domain}")
+        for domain in _ALLOWED_MQS_DOMAINS
+    ):
+        raise ValueError("MQS host is outside the allowed ECOVACS domains")
+
+    return ascii_host
 
 
 def _frame_to_jpeg(frame: Any) -> bytes:
@@ -331,6 +386,11 @@ async def async_send_app_ping(
     if not host:
         _LOGGER.debug("Robot did not advertise an NG-IoT mqs host")
         return
+    try:
+        host = _validate_mqs_host(host)
+    except ValueError as exc:
+        _LOGGER.warning("Ignoring invalid ECOVACS appping host: %s", exc)
+        return
 
     service_id = _random_track_id(16)
     timestamp_ms = str(int(time.time() * 1000))
@@ -369,6 +429,7 @@ async def async_send_app_ping(
         data=json.dumps(body, separators=(",", ":")).encode(),
         headers=headers,
         timeout=20,
+        allow_redirects=False,
     ) as response:
         await response.read()
         if response.status >= 400:
