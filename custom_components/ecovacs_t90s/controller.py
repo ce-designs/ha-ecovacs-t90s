@@ -49,6 +49,7 @@ from homeassistant.util.ssl import get_default_no_verify_context
 
 from .const import (
     CONF_ACCOUNT_CREDENTIALS,
+    CONF_ENABLE_RAW_COMMANDS,
     CONF_OVERRIDE_MQTT_URL,
     CONF_OVERRIDE_REST_URL,
     CONF_SHOW_FURNITURE,
@@ -341,3 +342,8 @@ class EcovacsController:
     def country(self) -> str:
         """Return the configured two-letter country code."""
         return self._country
+
+    @property
+    def raw_commands_enabled(self) -> bool:
+        """Return whether the privileged raw command action is enabled."""
+        return bool(self._entry.options.get(CONF_ENABLE_RAW_COMMANDS, False))

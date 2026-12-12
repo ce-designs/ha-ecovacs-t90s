@@ -25,6 +25,7 @@
           "verify_mqtt_certificate": "Verify MQTT SSL certificate"
         },
         "data_description": {
+          "enable_raw_commands": "Allows arbitrary robot JSON commands. This is a privileged debug action that can change settings or start physical actions.",
           "live_view_pin": "The PIN that protects the robot camera in the Ecovacs app. Needed for the camera live view; you can also set it later under Configure.",
           "override_mqtt_url": "Enter the MQTT URL of your self-hosted instance including the scheme (mqtt/mqtts).",
           "override_rest_url": "Enter the REST URL of your self-hosted instance including the scheme (http/https)."
@@ -594,6 +595,9 @@
     "raw_command_empty": {
       "message": "The command must not be empty."
     },
+    "raw_command_disabled": {
+      "message": "Raw commands are disabled. Enable Allow raw commands in the integration options."
+    },
     "raw_command_one_target": {
       "message": "Select exactly one robot: one device or one vacuum entity of this integration."
     },
@@ -626,6 +630,7 @@
     "step": {
       "init": {
         "data": {
+          "enable_raw_commands": "Allow raw commands",
           "auto_stop_minutes": "Stop the live view automatically after",
           "live_view_pin": "Live View PIN",
           "show_furniture": "Show furniture on the map"

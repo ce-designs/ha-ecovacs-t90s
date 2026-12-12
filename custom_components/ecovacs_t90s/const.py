@@ -20,6 +20,7 @@ CONF_VERIFY_MQTT_CERTIFICATE = "verify_mqtt_certificate"
 # Live view options (stored in the config entry options)
 CONF_LIVE_VIEW_PIN = "live_view_pin"
 CONF_AUTO_STOP_MINUTES = "auto_stop_minutes"
+CONF_ENABLE_RAW_COMMANDS = "enable_raw_commands"
 DEFAULT_AUTO_STOP_MINUTES = 10
 MAX_AUTO_STOP_MINUTES = 120
 
